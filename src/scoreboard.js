@@ -87,7 +87,7 @@ export function missionScoreBand(mission) {
   }
 
   if (mission.tutorial) {
-    // One centre tree: ~53 m from Tower S, ~96 m from A/D (horizontal).
+    // One centre tree: ~53 m from Tower 2, ~96 m from Towers 1 and 3 (horizontal).
     // Apples always score as body shots (8 near / 12 far).
     const near = pointsFor(53, 'body', 1);
     const far = pointsFor(96, 'body', 1);

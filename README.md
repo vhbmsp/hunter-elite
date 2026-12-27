@@ -22,14 +22,14 @@ Opening `index.html` directly from disk no longer works; use the dev server or a
 - Mouse wheel or +/- while scoped: cycle magnification (4× / 8× / 12×)
 - LMB or Space: shoot
 - R: reload
-- A: Tower A (faces southeast, down the bridge to Tower S)
-- S: Tower S (faces northwest, down the bridge to Tower A)
-- D: Tower D (faces southwest, down the bridge to Tower S)
+- 1: Tower 1 (left / west, faces southeast, down the bridge to Tower 2)
+- 2: Tower 2 (center, faces northwest, down the bridge to Tower 1)
+- 3: Tower 3 (right / east, faces southwest, down the bridge to Tower 2)
 - T: toggle hitbox debug (body, neck, and head zones, drawn on top of the models)
 - Esc: release the pointer
 - Q: quit prompt (Y confirm / N cancel) back to the mission list
 
-You start on Tower S facing northwest, looking down its main rope bridge toward Tower A. Tower D is off to the right, toward the northeast. A, S, and D move the camera to that stand immediately and set the look yaw to the stand's facing (A → southeast, S → northwest, D → southwest), which is the face of that tower turned toward its main bridge. They do not fire or reload. Pointer lock, scope zoom, and shooting keep working after a switch. Holding RMB opens the scope at 4×; scroll the mouse wheel (or press +/-) to step through 4× / 8× / 12×. The current magnification is shown inside the scope ring and on the HUD zoom line. Look sensitivity scales down with magnification so higher zoom stays controllable. The HUD shows the active tower name. A compass dial in the top-right tracks camera look yaw live, with a label for the eight compass points (N, NE, E, SE, S, SW, W, NW).
+You start on Tower 2 facing northwest, looking down its main rope bridge toward Tower 1. Tower 3 is off to the right, toward the northeast. 1, 2, and 3 move the camera to that stand immediately and set the look yaw to the stand's facing (1 → southeast, 2 → northwest, 3 → southwest), which is the face of that tower turned toward its main bridge. They do not fire or reload. Pointer lock, scope zoom, and shooting keep working after a switch. Holding RMB opens the scope at 4×; scroll the mouse wheel (or press +/-) to step through 4× / 8× / 12×. The current magnification is shown inside the scope ring and on the HUD zoom line. Look sensitivity scales down with magnification so higher zoom stays controllable. The HUD shows the active tower name. A compass dial in the top-right tracks camera look yaw live, with a label for the eight compass points (N, NE, E, SE, S, SW, W, NW).
 
 **World north is −Z** (east = +X, south = +Z, west = −X). See `NORTH_AXIS` and `standYaw` in `src/config.js`.
 
@@ -47,7 +47,7 @@ Kill score is `baseScore + min(distance, distanceBonusCap)` (`WEAPON` in `src/co
 
 The game opens on a mission list. Each level names an objective (species, count, and a minimum distance) and runs a countdown. Clearing the objective ends the level immediately and opens the results. Running the clock out fails the level.
 
-The first level is a **Tutorial**: one tall nature-pack tree (`nature/tree-1.glb`, same deciduous crown as the forest) at the valley centre between the stands. Eight apples face Tower S, six face Tower A, and six face Tower D (`TUTORIAL_ORCHARD` in `src/config.js`). Leaves are visual-only so they do not block apple shots; fruit is nested into the foliage AABB on each tower’s near side. Random scenery stays clear of that spot so lanes stay open. There are no animals and no supply crates. Practice firing, reloading (R), and switching towers (A / S / D) to shoot every apple within 5:00. Any apple hit counts — there is no distance penalty.
+The first level is a **Tutorial**: one tall nature-pack tree (`nature/tree-1.glb`, same deciduous crown as the forest) at the valley centre between the stands. Eight apples face Tower 2, six face Tower 1, and six face Tower 3 (`TUTORIAL_ORCHARD` in `src/config.js`). Leaves are visual-only so they do not block apple shots; fruit is nested into the foliage AABB on each tower’s near side. Random scenery stays clear of that spot so lanes stay open. There are no animals and no supply crates. Practice firing, reloading (R), and switching towers (1 / 2 / 3) to shoot every apple within 5:00. Any apple hit counts — there is no distance penalty.
 
 On hunting levels, a shot counts only when it hits the objective species strictly farther than the minimum. Shooting any other animal, or the right species that is not over that distance, subtracts 50 from the score and does not count. The animal still drops. The HUD states that rule for the level you are on. Misses and shots stopped by cover are not that penalty; they do count as shots when accuracy is hits / shots. Shooting a supply crate is not that penalty and does not count toward the objective. It does count as a shot fired.
 
@@ -124,14 +124,14 @@ bones on that entry.
 (gentle hills, soft ridges, a raised rim) and exposes `getHeightAt(x, z)`, which
 matches the mesh triangles. Slope and height tint the vertices from grass to
 dirt to rock. Three raised wooden stands share one model (`STAND` / `STANDS`
-in `src/config.js`), spaced about 120 m from Tower S so they cover more ground.
+in `src/config.js`), spaced about 120 m from Tower 2 so they cover more ground.
 Each is seated with `getHeightAt` and rotated so its front face points down its
 main rope bridge, and the other bridge leaves from a side face. Each hangs a
 labeled sign just under that front face. Rope
 bridges (`BRIDGE` in `src/config.js`) link every pair of stands: sagging plank
 decks, rope handrails on end posts, and vertical rope hangers that meet the deck
 edges. Terrain clearance lifts the sag instead of flattening it. World north is −Z. The
-player starts on Tower S facing northwest; A / S / D switch stands and apply that
+player starts on Tower 2 facing northwest; 1 / 2 / 3 switch stands and apply that
 stand's facing yaw.
 
 Animals, trees, rocks, bushes and logs are planted on that surface. Animals

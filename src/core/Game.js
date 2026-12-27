@@ -107,7 +107,7 @@ export class Game {
   /**
    * Keep the sun shadow frustum centred on the player (LIGHTS.sun.shadowExtent).
    * LIGHTS.sun.position is treated as an offset from the look target so the sun
-   * angle stays stable while Tower S (~120 m from origin) stays inside the map.
+   * angle stays stable while Tower 2 (~120 m from origin) stays inside the map.
    */
   syncSunShadow() {
     const sun = this.lights?.sun;
@@ -230,7 +230,7 @@ export class Game {
       quit: () => this.requestQuit(),
       quitYes: () => this.answerQuit(true),
       quitNo: () => this.answerQuit(false),
-      standIndex: (code) => STANDS.findIndex((stand) => stand.key === code),
+      standIndex: (code) => STANDS.findIndex((stand) => stand.keys.includes(code)),
       switchStand: (index) => this.switchStand(index),
     });
   }

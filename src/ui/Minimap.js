@@ -72,8 +72,8 @@ export class Minimap {
     for (const stand of STANDS) {
       const mark = document.createElement('span');
       mark.className = 'minimap-stand';
-      mark.dataset.key = stand.key;
-      // Short label: "Tower A" → "A".
+      mark.dataset.key = stand.keys[0];
+      // Short label: "Tower 1" → "1".
       mark.textContent = stand.label.replace(/^Tower\s+/i, '') || stand.label;
       mark.title = stand.label;
       const { mx, my } = this.project(stand.position[0], stand.position[1]);

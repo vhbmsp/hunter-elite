@@ -51,7 +51,7 @@ export class World {
       }
       return {
         index,
-        key: stand.key,
+        keys: stand.keys,
         label: stand.label,
         x,
         z,

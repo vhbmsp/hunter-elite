@@ -56,19 +56,19 @@ export const TERRAIN = {
 export const NORTH_AXIS = '-Z';
 
 // Elevated wooden hunting stands. Ground x/z only; y comes from getHeightAt.
-// Keys select them in order: A, S, D. Each site sees the other two and the valley.
+// Keys select them in order: 1, 2, 3. Each site sees the other two and the valley.
 // label is painted on a signboard hung under the front of the deck.
 // mainBridge: index of the stand at the far end of this stand's main rope bridge.
 // The front face of the tower, its sign, and the camera yaw on arrival all point
 // along that bridge.
 //
-// Tower A faces southeast toward Tower S, Tower S faces northwest toward Tower A,
-// and Tower D faces southwest toward Tower S.
-// Spread ~120 m from S so the three stands cover more of the hunting ground.
+// Tower 1 faces southeast toward Tower 2, Tower 2 faces northwest toward Tower 1,
+// and Tower 3 faces southwest toward Tower 2.
+// Spread ~120 m from Tower 2 so the three stands cover more of the hunting ground.
 export const STANDS = [
-  { key: 'KeyA', label: 'Tower A', position: [-70, 38], mainBridge: 1 },
-  { key: 'KeyS', label: 'Tower S', position: [22, 118], mainBridge: 0 },
-  { key: 'KeyD', label: 'Tower D', position: [114, 38], mainBridge: 1 },
+  { keys: ['Digit1', 'Numpad1'], label: 'Tower 1', position: [-70, 38], mainBridge: 1 },
+  { keys: ['Digit2', 'Numpad2'], label: 'Tower 2', position: [22, 118], mainBridge: 0 },
+  { keys: ['Digit3', 'Numpad3'], label: 'Tower 3', position: [114, 38], mainBridge: 1 },
 ];
 
 /** Yaw (YXZ rotation.y) that points a stand's front face down its main bridge. */
@@ -80,7 +80,7 @@ export function standYaw(index) {
   return Math.atan2(-dx, -dz);
 }
 
-// Player spawn: Tower S, facing northwest down its main bridge.
+// Player spawn: Tower 2, facing northwest down its main bridge.
 export const DEFAULT_STAND_INDEX = 1;
 
 export const STAND = {
@@ -153,7 +153,7 @@ export const LIGHTS = {
 };
 
 export const PLAYER = {
-  // Ground x/z of the default stand (Tower S). y is derived from terrain + stand + eye.
+  // Ground x/z of the default stand (Tower 2). y is derived from terrain + stand + eye.
   position: [STANDS[DEFAULT_STAND_INDEX].position[0], 0, STANDS[DEFAULT_STAND_INDEX].position[1]],
   eyeHeight: 1.6,
   // Slight downward pitch (rad) when a stand facing is applied.
@@ -707,7 +707,7 @@ export const LOOT = {
 };
 
 // Tutorial orchard: one nature-pack tree at the stand centroid. Apples hang in
-// clusters facing each tower so clearing every fruit means switching A / S / D.
+// clusters facing each tower so clearing every fruit means switching 1 / 2 / 3.
 export const TUTORIAL_ORCHARD = {
   // Same Quaternius deciduous crown used in the forest scatter (not pine).
   model: model('nature/tree-1.glb'),
@@ -727,9 +727,9 @@ export const TUTORIAL_ORCHARD = {
   appleLiftSpread: 0.4,
   // One tree; each face is a stand-visible apple cluster on that side of the crown.
   faces: [
-    { stand: 'Tower S', apples: 8 },
-    { stand: 'Tower A', apples: 6 },
-    { stand: 'Tower D', apples: 6 },
+    { stand: 'Tower 2', apples: 8 },
+    { stand: 'Tower 1', apples: 6 },
+    { stand: 'Tower 3', apples: 6 },
   ],
 };
 
