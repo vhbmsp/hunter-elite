@@ -1,4 +1,4 @@
-import { DEFAULT_STAND_INDEX, LIGHTS, RENDERER, STANDS, WEAPON } from '../config.js';
+import { DEFAULT_STAND_INDEX, LIGHTS, PLAYER, RENDERER, STANDS, WEAPON } from '../config.js';
 import { Sfx } from '../audio/Sfx.js';
 import { AnimalManager } from '../entities/AnimalManager.js';
 import { AppleOrchard } from '../entities/AppleOrchard.js';
@@ -14,6 +14,7 @@ import { isMissionUnlocked, nextUnlockedIndex } from '../unlocks.js';
 import { aimFromCamera, castRay } from '../weapons/ballistics.js';
 import { ImpactEffects } from '../weapons/impacts.js';
 import { Rifle } from '../weapons/Rifle.js';
+import { closestWalkable } from '../world/bridge.js';
 import { environmentModelUrls } from '../world/environment.js';
 import { World } from '../world/World.js';
 import { AssetLibrary } from './assets.js';
@@ -39,6 +40,8 @@ export class Game {
     this.resumeMode = null;
     this.freePlayTheme = 'default';
     this.scoreboard = new Scoreboard();
+    this.moveKeys = { KeyW: false, KeyA: false, KeyS: false, KeyD: false };
+    this.walkPose = null;
 
     this.renderer = createRenderer(container);
     const { scene, lights } = createScene();
@@ -128,6 +131,7 @@ export class Game {
     this.syncCompass();
     this.syncScopedAimDistance();
     this.syncMinimapGoals();
+    this.walkPlayer(delta);
     if (this.mode !== 'mission') return;
     this.timeLeft -= delta;
     if (this.timeLeft <= 0) {
@@ -173,8 +177,57 @@ export class Game {
     if (!stand) return;
     this.world.activeIndex = index;
     this.player.place(this.world.eyePosition, this.world.stands[index].yaw);
+    const site = this.world.stands[index];
+    this.walkPose = {
+      x: site.x,
+      z: site.z,
+      y: site.deckY,
+      standIndex: index,
+      onBridge: false,
+    };
     this.hud.setStand(stand.label);
     this.syncCompass();
+  }
+
+  /**
+   * WASD walks the hunter on tower decks and rope bridges. Look yaw stays with
+   * the mouse; 1 / 2 / 3 still fast-travel. Hunting can continue from a tower
+   * after arriving on foot.
+   */
+  walkPlayer(delta) {
+    if (!this.playing || !this.walkPose) return;
+    const forward = (this.moveKeys.KeyW ? 1 : 0) - (this.moveKeys.KeyS ? 1 : 0);
+    const strafe = (this.moveKeys.KeyD ? 1 : 0) - (this.moveKeys.KeyA ? 1 : 0);
+    if (!forward && !strafe) return;
+
+    const yaw = this.player.camera.rotation.y;
+    const fx = -Math.sin(yaw);
+    const fz = -Math.cos(yaw);
+    const rx = Math.cos(yaw);
+    const rz = -Math.sin(yaw);
+    let dx = fx * forward + rx * strafe;
+    let dz = fz * forward + rz * strafe;
+    const len = Math.hypot(dx, dz) || 1;
+    const step = PLAYER.walkSpeed * delta;
+    dx = (dx / len) * step;
+    dz = (dz / len) * step;
+
+    const next = closestWalkable(
+      this.world.stands,
+      this.world.bridges,
+      this.walkPose.x + dx,
+      this.walkPose.z + dz,
+    );
+    if (!next) return;
+
+    this.walkPose = next;
+    this.player.setEye(next.x, next.y + PLAYER.eyeHeight, next.z);
+    if (next.onBridge) {
+      this.hud.setStand('Rope bridge');
+    } else {
+      this.world.activeIndex = next.standIndex;
+      this.hud.setStand(STANDS[next.standIndex].label);
+    }
   }
 
   syncCompass() {
@@ -232,6 +285,9 @@ export class Game {
       quitNo: () => this.answerQuit(false),
       standIndex: (code) => STANDS.findIndex((stand) => stand.keys.includes(code)),
       switchStand: (index) => this.switchStand(index),
+      setMoveKey: (code, down) => {
+        if (code in this.moveKeys) this.moveKeys[code] = down;
+      },
     });
   }
 

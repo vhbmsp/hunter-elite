@@ -2,9 +2,12 @@
  * Maps raw DOM events to game actions.
  * actions: {
  *   lock, shoot, reload, scope(active), scopeZoom(delta), toggleHitboxes,
- *   quit, quitYes, quitNo, standIndex(code), switchStand(index), isLocked()
+ *   quit, quitYes, quitNo, standIndex(code), switchStand(index), isLocked(),
+ *   setMoveKey(code, down)
  * }
  */
+const MOVE_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
+
 export function bindInput(actions, target = document) {
   const listeners = {
     click: () => actions.lock(),
@@ -47,6 +50,11 @@ export function bindInput(actions, target = document) {
         if (!e.repeat) actions.switchStand(standIndex);
         return;
       }
+      if (MOVE_CODES.has(e.code)) {
+        e.preventDefault();
+        actions.setMoveKey?.(e.code, true);
+        return;
+      }
       if (e.code === 'Space') {
         e.preventDefault();
         if (actions.isLocked() && !e.repeat) actions.shoot();
@@ -61,6 +69,12 @@ export function bindInput(actions, target = document) {
         actions.scopeZoom?.(-1);
       }
     },
+    keyup: (e) => {
+      if (MOVE_CODES.has(e.code)) actions.setMoveKey?.(e.code, false);
+    },
+    blur: () => {
+      for (const code of MOVE_CODES) actions.setMoveKey?.(code, false);
+    },
     contextmenu: (e) => e.preventDefault(),
   };
 
@@ -69,10 +83,13 @@ export function bindInput(actions, target = document) {
     const opts = type === 'wheel' ? { passive: false } : undefined;
     target.addEventListener(type, fn, opts);
   }
+  // Blur belongs on the window so alt-tab releases WASD.
+  window.addEventListener('blur', listeners.blur);
   return () => {
     for (const [type, fn] of Object.entries(listeners)) {
       const opts = type === 'wheel' ? { passive: false } : undefined;
       target.removeEventListener(type, fn, opts);
     }
+    window.removeEventListener('blur', listeners.blur);
   };
 }

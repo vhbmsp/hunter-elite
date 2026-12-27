@@ -34,6 +34,11 @@ export class Player {
     this.camera.rotation.z = 0;
   }
 
+  /** Keep look direction; used while walking decks and bridges. */
+  setEye(x, y, z) {
+    this.camera.position.set(x, y, z);
+  }
+
   /** Horizontal look heading in radians, 0 = north (-Z), increasing toward east (+X). */
   getHeading() {
     const dir = new THREE.Vector3();

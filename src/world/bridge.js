@@ -1,6 +1,20 @@
 import * as THREE from 'three';
 import { BRIDGE, STAND } from '../config.js';
 
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function closestOnSegmentXZ(ax, az, bx, bz, x, z) {
+  const dx = bx - ax;
+  const dz = bz - az;
+  const len2 = dx * dx + dz * dz;
+  const t = len2 < 1e-10 ? 0 : clamp(((x - ax) * dx + (z - az) * dz) / len2, 0, 1);
+  const px = ax + dx * t;
+  const pz = az + dz * t;
+  return { t, x: px, z: pz, dist: Math.hypot(x - px, z - pz) };
+}
+
 const _dummy = new THREE.Object3D();
 const _tangent = new THREE.Vector3();
 const _side = new THREE.Vector3();
@@ -352,4 +366,63 @@ export function createBridgeNetwork(heightfield, stands) {
   }
 
   return { group, spans };
+}
+
+/**
+ * Snap a proposed x/z onto a stand deck or rope-bridge walkway.
+ * Returns null when the point is off the walkable network.
+ */
+export function closestWalkable(stands, bridges, x, z) {
+  const half = STAND.platformSize / 2 + 0.06;
+  for (const stand of stands) {
+    const local = toStandLocal(stand, x - stand.x, z - stand.z);
+    if (Math.abs(local.x) <= half && Math.abs(local.z) <= half) {
+      return {
+        x,
+        z,
+        y: stand.deckY,
+        standIndex: stand.index,
+        onBridge: false,
+      };
+    }
+  }
+
+  let best = null;
+  for (const span of bridges) {
+    const pts = span.points;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1];
+      const b = pts[i];
+      const hit = closestOnSegmentXZ(a.x, a.z, b.x, b.z, x, z);
+      if (!best || hit.dist < best.dist) {
+        best = {
+          dist: hit.dist,
+          x: hit.x,
+          z: hit.z,
+          y: a.y + (b.y - a.y) * hit.t,
+          standIndex: hit.t < 0.5 ? span.a : span.b,
+        };
+      }
+    }
+  }
+
+  if (!best) return null;
+
+  // Mid-span stays narrow. Near a tower the walkway widens so a hunter
+  // stepping off the open rail can still catch the bridge mouth.
+  let endDist = Infinity;
+  for (const span of bridges) {
+    const first = span.points[0];
+    const last = span.points[span.points.length - 1];
+    endDist = Math.min(endDist, Math.hypot(x - first.x, z - first.z), Math.hypot(x - last.x, z - last.z));
+  }
+  const maxDist = endDist < 1.8 ? 1.45 : BRIDGE.walkHalfWidth + 0.2;
+  if (best.dist > maxDist) return null;
+  return {
+    x: best.x,
+    z: best.z,
+    y: best.y,
+    standIndex: best.standIndex,
+    onBridge: true,
+  };
 }
