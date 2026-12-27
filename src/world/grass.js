@@ -299,7 +299,7 @@ function eyeSeed(x, z) {
   return (Math.round(x * 4) * 73856093) ^ (Math.round(z * 4) * 19349663);
 }
 
-/** Distance LOD relative to the nearest hunting stand (not only Tower S). */
+/** Distance LOD relative to the nearest hunting stand (not only Tower 2). */
 function nearestStandDist(x, z) {
   let best = Infinity;
   for (const stand of STANDS) {

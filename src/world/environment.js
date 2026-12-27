@@ -110,7 +110,7 @@ function spotClear(x, z, kind) {
 }
 
 function pickSpot(heightfield, kind, placed) {
-  // Anchor on a random stand so Towers A and D get cover, not only Tower S.
+  // Anchor on a random stand so Towers 1 and 3 get cover, not only Tower 2.
   const stand = STANDS[Math.floor(Math.random() * STANDS.length)];
   const [px, pz] = stand.position;
   for (let attempt = 0; attempt < 30; attempt++) {
