@@ -5,6 +5,7 @@ import { bakeCanopyShade, createCanopyShadeUniforms } from './canopyShade.js';
 import { createEnvironment } from './environment.js';
 import { Grass } from './grass.js';
 import { createOutdoorLitUniforms, syncOutdoorLitUniforms } from './outdoorLit.js';
+import { createBridgeNetwork, railOpeningsFor } from './bridge.js';
 import { createStand } from './stand.js';
 import { Heightfield } from './terrain.js';
 
@@ -32,6 +33,10 @@ export class World {
     this._lookDir = new THREE.Vector3();
 
     this.standHeight = STAND.enabled ? STAND.height : 0;
+    const standSites = STANDS.map((stand) => {
+      const [x, z] = stand.position;
+      return { x, z };
+    });
     this.stands = STANDS.map((stand, index) => {
       const [x, z] = stand.position;
       const groundY = this.heightfield.getHeightAt(x, z);
@@ -54,6 +59,7 @@ export class World {
           label: stand.label,
           faceX,
           faceZ,
+          openSides: railOpeningsFor(index, standSites),
         });
         mesh.name = `stand-${index + 1}`;
         scene.add(mesh);
@@ -62,10 +68,20 @@ export class World {
         index,
         key: stand.key,
         label: stand.label,
+        x,
+        z,
         groundY,
+        deckY: groundY + this.standHeight,
         eye: new THREE.Vector3(x, groundY + this.standHeight + PLAYER.eyeHeight, z),
       };
     });
+    this.bridges = [];
+    if (STAND.enabled) {
+      const network = createBridgeNetwork(this.heightfield, this.stands);
+      this.bridgeGroup = network.group;
+      this.bridges = network.spans;
+      scene.add(network.group);
+    }
     this.activeIndex = DEFAULT_STAND_INDEX;
   }
 

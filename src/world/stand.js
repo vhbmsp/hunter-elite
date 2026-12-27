@@ -106,10 +106,12 @@ export function createStand(x, groundY, z, options = {}) {
     add(0.12, height + railHeight + 0.5, 0.12, lx * half, (height + railHeight - 0.5) / 2, lz * half);
   }
   add(s, 0.08, s, 0, height, 0);
-  for (const side of [-1, 1]) {
-    add(s, 0.06, 0.06, 0, height + railHeight, side * half);
-    add(0.06, 0.06, s, side * half, height + railHeight, 0);
-  }
+  const open = options.openSides ?? {};
+  // Leave a gap in the rail where a rope bridge meets the deck.
+  if (!open.nz) add(s, 0.06, 0.06, 0, height + railHeight, -half);
+  if (!open.pz) add(s, 0.06, 0.06, 0, height + railHeight, half);
+  if (!open.nx) add(0.06, 0.06, s, -half, height + railHeight, 0);
+  if (!open.px) add(0.06, 0.06, s, half, height + railHeight, 0);
 
   if (options.label && Number.isFinite(options.faceX) && Number.isFinite(options.faceZ)) {
     group.add(createDeckSign(options.label, options.faceX - x, options.faceZ - z));

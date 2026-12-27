@@ -104,6 +104,25 @@ export const STAND = {
   },
 };
 
+// Rope bridges linking every pair of hunting stands. Walkways sag like rope,
+// then lift where a straight deck-to-deck span would clip the hills.
+export const BRIDGE = {
+  width: 1.12,
+  plankDepth: 0.34,
+  plankGap: 0.14,
+  plankThickness: 0.05,
+  sag: 1.55,
+  // Minimum walkway height above terrain (m) along the span.
+  clearance: 2.35,
+  samples: 72,
+  railHeight: 0.88,
+  ropeRadius: 0.038,
+  hangerEvery: 1.15,
+  woodColor: 0x8a5a2b,
+  ropeColor: 0xc4a574,
+  hangerColor: 0xb08958,
+};
+
 export const LIGHTS = {
   ambient: { color: 0xffffff, intensity: 0.6 },
   hemisphere: { sky: 0xcfe8ff, ground: 0x3a5f0b, intensity: 0.5 },
