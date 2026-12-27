@@ -127,8 +127,8 @@ dirt to rock. Three raised wooden stands share one model (`STAND` / `STANDS`
 in `src/config.js`), spaced about 120 m from Tower S so they cover more ground.
 Each is seated with `getHeightAt`, and each hangs a labeled sign just under the
 deck facing the other towers. Rope bridges (`BRIDGE` in `src/config.js`) link
-every pair of stands: plank walkways, rope handrails, and sag that lifts where
-a straight deck-to-deck line would clip the hills. World north is −Z. The
+every pair of stands: sagging plank decks, rope handrails on end posts, and
+rope hangers. Terrain clearance lifts the sag instead of flattening it. World north is −Z. The
 player starts on Tower S facing north; A / S / D switch stands and apply that
 stand's facing yaw.
 

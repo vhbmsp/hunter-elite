@@ -104,23 +104,27 @@ export const STAND = {
   },
 };
 
-// Rope bridges linking every pair of hunting stands. Walkways sag like rope,
-// then lift where a straight deck-to-deck span would clip the hills.
+// Rope bridges linking every pair of hunting stands. The plank deck and the
+// hand ropes both follow a catenary. End posts hold the ropes; hangers drop
+// from those ropes to the deck. Terrain clearance lifts the whole sag instead
+// of flattening it into a straight catwalk.
 export const BRIDGE = {
-  width: 1.12,
-  plankDepth: 0.34,
-  plankGap: 0.14,
-  plankThickness: 0.05,
-  sag: 1.55,
+  width: 1.05,
+  plankDepth: 0.3,
+  plankGap: 0.2,
+  plankThickness: 0.045,
+  sag: 4.4,
+  railSag: 1.7,
+  postHeight: 2.85,
   // Minimum walkway height above terrain (m) along the span.
-  clearance: 2.35,
-  samples: 72,
-  railHeight: 0.88,
-  ropeRadius: 0.038,
-  hangerEvery: 1.15,
+  clearance: 1.7,
+  samples: 80,
+  ropeRadius: 0.055,
+  hangerEvery: 0.95,
   woodColor: 0x8a5a2b,
-  ropeColor: 0xc4a574,
-  hangerColor: 0xb08958,
+  ropeColor: 0xb08958,
+  hangerColor: 0x9a7344,
+  postColor: 0x5a3a1c,
 };
 
 export const LIGHTS = {

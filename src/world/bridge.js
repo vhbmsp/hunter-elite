@@ -40,8 +40,9 @@ export function railOpeningsFor(index, stands) {
 
 /**
  * Centreline samples from stand A deck edge to stand B deck edge.
- * Y follows a sagging rope, then lifts to keep `clearance` above terrain.
- * Endpoints stay on the stand decks so the player can step on later.
+ * Y follows a rope catenary. Where that curve would clip the hills, only the
+ * colliding stretch is lifted, so the deck still droops. Endpoints stay on
+ * the stand decks.
  */
 export function sampleBridgeSpan(heightfield, standA, standB) {
   const start = standEdgePoint(standA, standB);
@@ -56,27 +57,29 @@ export function sampleBridgeSpan(heightfield, standA, standB) {
     const x = start.x + (end.x - start.x) * t;
     const z = start.z + (end.z - start.z) * t;
     const ground = heightfield.getHeightAt(x, z);
-    const rope = y0 + (y1 - y0) * t - BRIDGE.sag * 4 * t * (1 - t);
-    const y = i === 0 ? y0 : i === n ? y1 : Math.max(rope, ground + BRIDGE.clearance);
-    raw.push({ x, y, z, ground });
+    const chord = y0 + (y1 - y0) * t;
+    const rope = chord - BRIDGE.sag * 4 * t * (1 - t);
+    raw.push({ t, x, z, ground, rope });
   }
 
-  const ys = raw.map((p) => p.y);
-  for (let pass = 0; pass < 3; pass++) {
+  // Lift only where the catenary would clip terrain, then smooth. A single
+  // global lift flattened the sag into a straight catwalk.
+  const ys = raw.map((p, i) => {
+    if (i === 0) return y0;
+    if (i === n) return y1;
+    return Math.max(p.rope, p.ground + BRIDGE.clearance);
+  });
+  for (let pass = 0; pass < 2; pass++) {
     const next = ys.slice();
     for (let i = 1; i < n; i++) {
       next[i] = (ys[i - 1] + ys[i] * 2 + ys[i + 1]) / 4;
     }
-    for (let i = 1; i < n; i++) ys[i] = next[i];
+    for (let i = 1; i < n; i++) {
+      ys[i] = Math.max(next[i], raw[i].ground + BRIDGE.clearance * 0.95);
+    }
   }
 
-  return raw.map((p, i) => {
-    const y =
-      i === 0 || i === n
-        ? p.y
-        : Math.max(ys[i], p.ground + BRIDGE.clearance * 0.92);
-    return new THREE.Vector3(p.x, y, p.z);
-  });
+  return raw.map((p, i) => new THREE.Vector3(p.x, ys[i], p.z));
 }
 
 function pointAtDistance(points, distances, dist) {
@@ -147,21 +150,62 @@ function addPlanks(group, points, distances, material) {
   group.add(mesh);
 }
 
-function addHangers(group, points, distances, hangerMat) {
-  const total = distances[distances.length - 1];
-  const half = BRIDGE.width / 2;
-  const hangerGeo = new THREE.CylinderGeometry(BRIDGE.ropeRadius * 0.55, BRIDGE.ropeRadius * 0.55, 1, 5);
+function railHeightAt(t) {
+  return BRIDGE.postHeight - BRIDGE.railSag * 4 * t * (1 - t);
+}
 
-  for (let dist = 0.7; dist < total - 0.5; dist += BRIDGE.hangerEvery) {
-    const { position, tangent } = pointAtDistance(points, distances, dist);
-    _side.crossVectors(_up, tangent).normalize();
+function handRopePoints(points, lateral) {
+  return offsetCurve(points, lateral).map((p, i) => {
+    const t = points.length <= 1 ? 0 : i / (points.length - 1);
+    p.y += railHeightAt(t);
+    return p;
+  });
+}
+
+function addEndPosts(group, points, postMat) {
+  const half = BRIDGE.width / 2 + 0.05;
+  const postGeo = new THREE.BoxGeometry(0.09, BRIDGE.postHeight, 0.09);
+  for (const index of [0, points.length - 1]) {
+    const prev = points[Math.max(0, index - 1)];
+    const next = points[Math.min(points.length - 1, index + 1)];
+    _tangent.subVectors(next, prev).normalize();
+    _side.crossVectors(_up, _tangent).normalize();
     if (_side.lengthSq() < 1e-8) _side.set(1, 0, 0);
-
+    const outward = index === 0 ? 1 : -1;
     for (const sign of [-1, 1]) {
+      const post = new THREE.Mesh(postGeo, postMat);
+      post.position.copy(points[index]).addScaledVector(_side, sign * half);
+      post.position.addScaledVector(_tangent, outward * 0.28);
+      post.position.y += BRIDGE.postHeight / 2;
+      post.castShadow = true;
+      post.receiveShadow = true;
+      group.add(post);
+    }
+  }
+}
+
+function addHangers(group, deckPoints, leftRail, rightRail, hangerMat) {
+  const deckDist = cumulativeDistances(deckPoints);
+  const leftDist = cumulativeDistances(leftRail);
+  const rightDist = cumulativeDistances(rightRail);
+  const total = deckDist[deckDist.length - 1];
+  const hangerGeo = new THREE.CylinderGeometry(BRIDGE.ropeRadius * 0.42, BRIDGE.ropeRadius * 0.42, 1, 5);
+  const up = new THREE.Vector3(0, 1, 0);
+
+  for (let dist = 0.85; dist < total - 0.7; dist += BRIDGE.hangerEvery) {
+    const t = dist / total;
+    const deck = pointAtDistance(deckPoints, deckDist, dist).position;
+    const rails = [
+      pointAtDistance(leftRail, leftDist, t * leftDist[leftDist.length - 1]).position,
+      pointAtDistance(rightRail, rightDist, t * rightDist[rightDist.length - 1]).position,
+    ];
+    for (const rail of rails) {
       const hanger = new THREE.Mesh(hangerGeo, hangerMat);
-      hanger.position.copy(position).addScaledVector(_side, sign * half);
-      hanger.position.y += BRIDGE.railHeight * 0.5;
-      hanger.scale.y = BRIDGE.railHeight;
+      const dir = rail.clone().sub(deck);
+      const len = dir.length();
+      hanger.position.copy(deck).add(rail).multiplyScalar(0.5);
+      hanger.scale.y = Math.max(0.2, len);
+      hanger.quaternion.setFromUnitVectors(up, dir.normalize());
       group.add(hanger);
     }
   }
@@ -173,30 +217,20 @@ function createSpanMesh(points) {
   const wood = new THREE.MeshLambertMaterial({ color: BRIDGE.woodColor });
   const rope = new THREE.MeshLambertMaterial({ color: BRIDGE.ropeColor });
   const hangerMat = new THREE.MeshLambertMaterial({ color: BRIDGE.hangerColor });
+  const postMat = new THREE.MeshLambertMaterial({ color: BRIDGE.postColor });
   const distances = cumulativeDistances(points);
-  const half = BRIDGE.width / 2 + 0.03;
-  const hand = offsetCurve(points, 0);
+  const half = BRIDGE.width / 2 + 0.04;
+  const leftRail = handRopePoints(points, -half);
+  const rightRail = handRopePoints(points, half);
 
   addPlanks(group, points, distances, wood);
-  addRope(
-    group,
-    offsetCurve(points, -half).map((p, i) => p.setY(p.y + BRIDGE.railHeight - extraSag(i, points.length))),
-    rope,
-  );
-  addRope(
-    group,
-    offsetCurve(points, half).map((p, i) => p.setY(p.y + BRIDGE.railHeight - extraSag(i, points.length))),
-    rope,
-  );
-  addRope(group, offsetCurve(points, -half + 0.06).map((p) => p.setY(p.y + 0.05)), rope);
-  addRope(group, offsetCurve(points, half - 0.06).map((p) => p.setY(p.y + 0.05)), rope);
-  addHangers(group, hand, distances, hangerMat);
+  addEndPosts(group, points, postMat);
+  addRope(group, leftRail, rope);
+  addRope(group, rightRail, rope);
+  addRope(group, offsetCurve(points, -half + 0.05).map((p) => p.setY(p.y + 0.04)), rope);
+  addRope(group, offsetCurve(points, half - 0.05).map((p) => p.setY(p.y + 0.04)), rope);
+  addHangers(group, points, leftRail, rightRail, hangerMat);
   return group;
-}
-
-function extraSag(i, count) {
-  const t = count <= 1 ? 0 : i / (count - 1);
-  return 0.22 * 4 * t * (1 - t);
 }
 
 /**
