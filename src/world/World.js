@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DEFAULT_STAND_INDEX, OUTDOOR_LIT, PLAYER, STAND, STANDS } from '../config.js';
+import { DEFAULT_STAND_INDEX, OUTDOOR_LIT, PLAYER, STAND, STANDS, standYaw } from '../config.js';
 import { THEMES, tintGroup } from '../theme.js';
 import { bakeCanopyShade, createCanopyShadeUniforms } from './canopyShade.js';
 import { createEnvironment } from './environment.js';
@@ -33,32 +33,17 @@ export class World {
     this._lookDir = new THREE.Vector3();
 
     this.standHeight = STAND.enabled ? STAND.height : 0;
-    const standSites = STANDS.map((stand) => {
+    const standSites = STANDS.map((stand, index) => {
       const [x, z] = stand.position;
-      return { x, z };
+      return { x, z, yaw: standYaw(index) };
     });
     this.stands = STANDS.map((stand, index) => {
-      const [x, z] = stand.position;
+      const { x, z, yaw } = standSites[index];
       const groundY = this.heightfield.getHeightAt(x, z);
-      // Aim the under-deck sign at the midpoint of the other stands for cross-tower reads.
-      let faceX = 0;
-      let faceZ = 0;
-      let faceCount = 0;
-      STANDS.forEach((other, otherIndex) => {
-        if (otherIndex === index) return;
-        faceX += other.position[0];
-        faceZ += other.position[1];
-        faceCount += 1;
-      });
-      if (faceCount > 0) {
-        faceX /= faceCount;
-        faceZ /= faceCount;
-      }
       if (STAND.enabled) {
         const mesh = createStand(x, groundY, z, {
           label: stand.label,
-          faceX,
-          faceZ,
+          yaw,
           openSides: railOpeningsFor(index, standSites),
         });
         mesh.name = `stand-${index + 1}`;
@@ -70,6 +55,7 @@ export class World {
         label: stand.label,
         x,
         z,
+        yaw,
         groundY,
         deckY: groundY + this.standHeight,
         eye: new THREE.Vector3(x, groundY + this.standHeight + PLAYER.eyeHeight, z),

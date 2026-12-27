@@ -1,4 +1,4 @@
-import { DEFAULT_STAND_INDEX, FACING_YAW, LIGHTS, RENDERER, STANDS, WEAPON } from '../config.js';
+import { DEFAULT_STAND_INDEX, LIGHTS, RENDERER, STANDS, WEAPON } from '../config.js';
 import { Sfx } from '../audio/Sfx.js';
 import { AnimalManager } from '../entities/AnimalManager.js';
 import { AppleOrchard } from '../entities/AppleOrchard.js';
@@ -167,12 +167,12 @@ export class Game {
     this.hud.setMinimapGoals(this.animals.goalPositions(this.mission.species));
   }
 
-  /** Place the camera on a stand and yaw it to that stand's facing (north = -Z). */
+  /** Place the camera on a stand and yaw it down that stand's main bridge. */
   applyStandFacing(index) {
     const stand = STANDS[index];
     if (!stand) return;
     this.world.activeIndex = index;
-    this.player.place(this.world.eyePosition, FACING_YAW[stand.facing]);
+    this.player.place(this.world.eyePosition, this.world.stands[index].yaw);
     this.hud.setStand(stand.label);
     this.syncCompass();
   }

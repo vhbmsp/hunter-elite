@@ -58,7 +58,7 @@ function createDeckSign(label, dirX, dirZ) {
 
   const wood = new THREE.MeshLambertMaterial({ color: woodColor });
   const face = new THREE.MeshLambertMaterial({ map: createSignTexture(label) });
-  // Box faces: +x -x +y -y +z -z. Yaw aims local -Z at the other stands.
+  // Box faces: +x -x +y -y +z -z. Yaw aims local -Z along (dirX, dirZ).
   const board = new THREE.Mesh(
     new THREE.BoxGeometry(width, height, thickness),
     [wood, wood, wood, wood, wood, face],
@@ -113,11 +113,11 @@ export function createStand(x, groundY, z, options = {}) {
   if (!open.nx) add(0.06, 0.06, s, -half, height + railHeight, 0);
   if (!open.px) add(0.06, 0.06, s, half, height + railHeight, 0);
 
-  if (options.label && Number.isFinite(options.faceX) && Number.isFinite(options.faceZ)) {
-    group.add(createDeckSign(options.label, options.faceX - x, options.faceZ - z));
-  }
+  // Local -Z is the front face of the stand.
+  if (options.label) group.add(createDeckSign(options.label, 0, -1));
 
   group.position.set(x, groundY, z);
+  group.rotation.y = options.yaw ?? 0;
   group.updateMatrixWorld(true);
   group.traverse((child) => {
     child.matrixAutoUpdate = false;

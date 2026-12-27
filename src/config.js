@@ -55,28 +55,32 @@ export const TERRAIN = {
 // Facing north, screen-left is west and screen-right is east.
 export const NORTH_AXIS = '-Z';
 
-export const FACING_YAW = {
-  north: 0,
-  east: -Math.PI / 2,
-  south: Math.PI,
-  west: Math.PI / 2,
-};
-
 // Elevated wooden hunting stands. Ground x/z only; y comes from getHeightAt.
 // Keys select them in order: A, S, D. Each site sees the other two and the valley.
-// label is painted on a signboard hung under the deck, facing the other stands.
-// facing: compass heading applied to the camera when the player switches here.
+// label is painted on a signboard hung under the front of the deck.
+// mainBridge: index of the stand at the far end of this stand's main rope bridge.
+// The front face of the tower, its sign, and the camera yaw on arrival all point
+// along that bridge.
 //
-// From Tower S looking north (-Z): Tower A is west (left of view), Tower D east (right).
-// Spread ~120 m from S so the three stands cover more of the hunting ground;
-// aiming at A still reads west and D east on the compass.
+// Tower A faces southeast toward Tower S, Tower S faces northwest toward Tower A,
+// and Tower D faces southwest toward Tower S.
+// Spread ~120 m from S so the three stands cover more of the hunting ground.
 export const STANDS = [
-  { key: 'KeyA', label: 'Tower A', position: [-70, 38], facing: 'east' },
-  { key: 'KeyS', label: 'Tower S', position: [22, 118], facing: 'north' },
-  { key: 'KeyD', label: 'Tower D', position: [114, 38], facing: 'west' },
+  { key: 'KeyA', label: 'Tower A', position: [-70, 38], mainBridge: 1 },
+  { key: 'KeyS', label: 'Tower S', position: [22, 118], mainBridge: 0 },
+  { key: 'KeyD', label: 'Tower D', position: [114, 38], mainBridge: 1 },
 ];
 
-// Player spawn: Tower S, facing north (-Z).
+/** Yaw (YXZ rotation.y) that points a stand's front face down its main bridge. */
+export function standYaw(index) {
+  const stand = STANDS[index];
+  const target = STANDS[stand.mainBridge];
+  const dx = target.position[0] - stand.position[0];
+  const dz = target.position[1] - stand.position[1];
+  return Math.atan2(-dx, -dz);
+}
+
+// Player spawn: Tower S, facing northwest down its main bridge.
 export const DEFAULT_STAND_INDEX = 1;
 
 export const STAND = {
@@ -88,8 +92,8 @@ export const STAND = {
   // Switch aim blends from the other stands' eye midpoint down toward the ground
   // so the other towers and the valley share the frame.
   aimDrop: 0.15,
-  // Deck signboard: wood board with canvas text, hung just under the platform
-  // facing the other stands so hills between towers do not hide a ground sign.
+  // Deck signboard: wood board with canvas text, hung just under the front face
+  // of the platform so hills between towers do not hide a ground sign.
   // Sized to stay readable from the other stands (~70–80 m) under scope.
   sign: {
     width: 1.7,
@@ -106,20 +110,22 @@ export const STAND = {
 
 // Rope bridges linking every pair of hunting stands. The plank deck and the
 // hand ropes both follow a catenary. End posts hold the ropes; hangers drop
-// from those ropes to the deck. Terrain clearance lifts the whole sag instead
-// of flattening it into a straight catwalk.
+// from those ropes to the deck edges. Terrain clearance lifts only the colliding
+// stretch so the sag stays visible.
 export const BRIDGE = {
-  width: 1.05,
+  width: 1.2,
   plankDepth: 0.3,
   plankGap: 0.2,
   plankThickness: 0.045,
   sag: 4.4,
-  railSag: 1.7,
-  postHeight: 2.85,
+  railSag: 0.55,
+  postHeight: 1.6,
   // Minimum walkway height above terrain (m) along the span.
   clearance: 1.7,
-  samples: 80,
-  ropeRadius: 0.055,
+  samples: 160,
+  // Distance (m) a side bridge runs square off its platform face before bending.
+  exitLead: 5,
+  ropeRadius: 0.032,
   hangerEvery: 0.95,
   woodColor: 0x8a5a2b,
   ropeColor: 0xb08958,
@@ -678,8 +684,8 @@ export const LOOT = {
   swayFrequency: 0.45,
   // Parachute squash after touchdown (s).
   collapseTime: 0.6,
-  // Spawn ring around the stand. The camera starts facing -Z (north), and
-  // spawnArc (radians) is centered on that direction so crates fall in view.
+  // Spawn ring around the stand. spawnArc (radians) is centered on the default
+  // stand's facing so crates fall in view.
   minDistance: 24,
   maxDistance: 48,
   spawnArc: 2.2,

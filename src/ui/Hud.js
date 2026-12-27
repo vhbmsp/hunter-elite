@@ -60,8 +60,8 @@ const MENU_PACKS = [
 ];
 
 function compassCardinal(deg) {
-  const wedge = ((deg + 45) % 360) / 90;
-  return ['N', 'E', 'S', 'W'][Math.floor(wedge)];
+  const wedge = ((deg + 22.5) % 360) / 45;
+  return ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.floor(wedge)];
 }
 
 function findPack(packId) {

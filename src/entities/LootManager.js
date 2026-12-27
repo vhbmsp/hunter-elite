@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { LOOT, PLAYER } from '../config.js';
+import { DEFAULT_STAND_INDEX, LOOT, PLAYER, standYaw } from '../config.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -86,10 +86,11 @@ function addRope(group, shared, from, to) {
 /** A spot in the forward arc, on ground gentle enough for a crate to sit. */
 function chooseLanding(world) {
   const [px, , pz] = PLAYER.position;
+  // Camera yaw 0 looks -Z, which is -π/2 in this x/z angle.
+  const forward = -Math.PI / 2 - standYaw(DEFAULT_STAND_INDEX);
   let pick = null;
   for (let i = 0; i < 8; i++) {
-    // -π/2 → -Z (world north), matching the Tower S start facing.
-    const angle = -Math.PI / 2 + (Math.random() - 0.5) * LOOT.spawnArc;
+    const angle = forward + (Math.random() - 0.5) * LOOT.spawnArc;
     const dist = LOOT.minDistance + Math.random() * (LOOT.maxDistance - LOOT.minDistance);
     pick = { x: px + Math.cos(angle) * dist, z: pz + Math.sin(angle) * dist };
     if (world.getSlopeAt(pick.x, pick.z) <= LOOT.maxSlope) return pick;

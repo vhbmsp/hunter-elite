@@ -22,16 +22,16 @@ Opening `index.html` directly from disk no longer works; use the dev server or a
 - Mouse wheel or +/- while scoped: cycle magnification (4× / 8× / 12×)
 - LMB or Space: shoot
 - R: reload
-- A: Tower A (faces east)
-- S: Tower S (faces north)
-- D: Tower D (faces west)
+- A: Tower A (faces southeast, down the bridge to Tower S)
+- S: Tower S (faces northwest, down the bridge to Tower A)
+- D: Tower D (faces southwest, down the bridge to Tower S)
 - T: toggle hitbox debug (body, neck, and head zones, drawn on top of the models)
 - Esc: release the pointer
 - Q: quit prompt (Y confirm / N cancel) back to the mission list
 
-You start on Tower S facing north. From that view Tower A is on the left (west) and Tower D on the right (east). Looking left toward A reads west on the compass; looking right toward D reads east. A, S, and D move the camera to that stand immediately and set the look yaw to the stand's facing (A → east, S → north, D → west). They do not fire or reload. Pointer lock, scope zoom, and shooting keep working after a switch. Holding RMB opens the scope at 4×; scroll the mouse wheel (or press +/-) to step through 4× / 8× / 12×. The current magnification is shown inside the scope ring and on the HUD zoom line. Look sensitivity scales down with magnification so higher zoom stays controllable. The HUD shows the active tower name. A compass dial in the top-right tracks camera look yaw live (N/E/S/W).
+You start on Tower S facing northwest, looking down its main rope bridge toward Tower A. Tower D is off to the right, toward the northeast. A, S, and D move the camera to that stand immediately and set the look yaw to the stand's facing (A → southeast, S → northwest, D → southwest), which is the face of that tower turned toward its main bridge. They do not fire or reload. Pointer lock, scope zoom, and shooting keep working after a switch. Holding RMB opens the scope at 4×; scroll the mouse wheel (or press +/-) to step through 4× / 8× / 12×. The current magnification is shown inside the scope ring and on the HUD zoom line. Look sensitivity scales down with magnification so higher zoom stays controllable. The HUD shows the active tower name. A compass dial in the top-right tracks camera look yaw live, with a label for the eight compass points (N, NE, E, SE, S, SW, W, NW).
 
-**World north is −Z** (east = +X, south = +Z, west = −X). See `NORTH_AXIS` / `FACING_YAW` in `src/config.js`.
+**World north is −Z** (east = +X, south = +Z, west = −X). See `NORTH_AXIS` and `standYaw` in `src/config.js`.
 
 The rifle is a bolt-action with a 5-round magazine (`WEAPON` in `src/config.js`). You start with one magazine loaded and 5 spare magazines. The HUD shows an ammo rack beside the scoreboard: live/spent bullet icons for the seated magazine, and one magazine icon per spare (`public/ui/`).
 
@@ -125,11 +125,13 @@ bones on that entry.
 matches the mesh triangles. Slope and height tint the vertices from grass to
 dirt to rock. Three raised wooden stands share one model (`STAND` / `STANDS`
 in `src/config.js`), spaced about 120 m from Tower S so they cover more ground.
-Each is seated with `getHeightAt`, and each hangs a labeled sign just under the
-deck facing the other towers. Rope bridges (`BRIDGE` in `src/config.js`) link
-every pair of stands: sagging plank decks, rope handrails on end posts, and
-rope hangers. Terrain clearance lifts the sag instead of flattening it. World north is −Z. The
-player starts on Tower S facing north; A / S / D switch stands and apply that
+Each is seated with `getHeightAt` and rotated so its front face points down its
+main rope bridge, and the other bridge leaves from a side face. Each hangs a
+labeled sign just under that front face. Rope
+bridges (`BRIDGE` in `src/config.js`) link every pair of stands: sagging plank
+decks, rope handrails on end posts, and vertical rope hangers that meet the deck
+edges. Terrain clearance lifts the sag instead of flattening it. World north is −Z. The
+player starts on Tower S facing northwest; A / S / D switch stands and apply that
 stand's facing yaw.
 
 Animals, trees, rocks, bushes and logs are planted on that surface. Animals
