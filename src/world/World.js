@@ -154,7 +154,7 @@ export class World {
   }
 
   update(delta) {
-    const eye = this.stands[this.activeIndex]?.eye;
+    const eye = this.camera?.position ?? this.stands[this.activeIndex]?.eye;
     let lookDir = null;
     if (this.camera) {
       this.camera.getWorldDirection(this._lookDir);

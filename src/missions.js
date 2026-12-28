@@ -286,7 +286,7 @@ export function speciesLabel(type) {
 /** Standing HUD line for this level. */
 export function penaltyRule(mission) {
   if (mission.tutorial) {
-    return 'Practice firing, reloading (R), and switching towers (1 / 2 / 3). Shoot every apple — 8 face Tower 2, 6 face Tower 1, 6 face Tower 3.';
+    return 'Practice firing, reloading (R), switching towers (1 / 2 / 3), and walking the rope bridges (WASD). Shoot every apple — 8 face Tower 2, 6 face Tower 1, 6 face Tower 3.';
   }
   return `Shooting an animal that is not the objective, or ${mission.article} ${mission.singular} not over ${mission.minDistance} m, costs ${MISSION_PENALTY} and does not count.`;
 }

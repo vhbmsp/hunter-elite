@@ -131,6 +131,8 @@ export const BRIDGE = {
   ropeColor: 0xb08958,
   hangerColor: 0x9a7344,
   postColor: 0x5a3a1c,
+  // How far from the centreline the hunter may stand (m).
+  walkHalfWidth: 0.52,
 };
 
 export const LIGHTS = {
@@ -156,6 +158,8 @@ export const PLAYER = {
   // Ground x/z of the default stand (Tower 2). y is derived from terrain + stand + eye.
   position: [STANDS[DEFAULT_STAND_INDEX].position[0], 0, STANDS[DEFAULT_STAND_INDEX].position[1]],
   eyeHeight: 1.6,
+  // Walk speed on tower decks and rope bridges (m/s).
+  walkSpeed: 6.2,
   // Slight downward pitch (rad) when a stand facing is applied.
   defaultPitch: -0.12,
   near: 0.1,

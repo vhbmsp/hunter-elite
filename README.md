@@ -25,11 +25,12 @@ Opening `index.html` directly from disk no longer works; use the dev server or a
 - 1: Tower 1 (left / west, faces southeast, down the bridge to Tower 2)
 - 2: Tower 2 (center, faces northwest, down the bridge to Tower 1)
 - 3: Tower 3 (right / east, faces southwest, down the bridge to Tower 2)
+- WASD: walk the tower decks and rope bridges (W/S forward and back, A/D strafe)
 - T: toggle hitbox debug (body, neck, and head zones, drawn on top of the models)
 - Esc: release the pointer
 - Q: quit prompt (Y confirm / N cancel) back to the mission list
 
-You start on Tower 2 facing northwest, looking down its main rope bridge toward Tower 1. Tower 3 is off to the right, toward the northeast. 1, 2, and 3 move the camera to that stand immediately and set the look yaw to the stand's facing (1 → southeast, 2 → northwest, 3 → southwest), which is the face of that tower turned toward its main bridge. They do not fire or reload. Pointer lock, scope zoom, and shooting keep working after a switch. Holding RMB opens the scope at 4×; scroll the mouse wheel (or press +/-) to step through 4× / 8× / 12×. The current magnification is shown inside the scope ring and on the HUD zoom line. Look sensitivity scales down with magnification so higher zoom stays controllable. The HUD shows the active tower name. A compass dial in the top-right tracks camera look yaw live, with a label for the eight compass points (N, NE, E, SE, S, SW, W, NW).
+You start on Tower 2 facing northwest, looking down its main rope bridge toward Tower 1. Tower 3 is off to the right, toward the northeast. 1, 2, and 3 move the camera to that stand immediately and set the look yaw to the stand's facing (1 → southeast, 2 → northwest, 3 → southwest), which is the face of that tower turned toward its main bridge. They do not fire or reload. WASD walks the hunter along the decks and rope bridges between towers; hunting still happens from the stands after you arrive. Pointer lock, scope zoom, and shooting keep working after a switch. Holding RMB opens the scope at 4×; scroll the mouse wheel (or press +/-) to step through 4× / 8× / 12×. The current magnification is shown inside the scope ring and on the HUD zoom line. Look sensitivity scales down with magnification so higher zoom stays controllable. The HUD shows the active tower name. A compass dial in the top-right tracks camera look yaw live, with a label for the eight compass points (N, NE, E, SE, S, SW, W, NW).
 
 **World north is −Z** (east = +X, south = +Z, west = −X). See `NORTH_AXIS` and `standYaw` in `src/config.js`.
 
@@ -132,7 +133,7 @@ bridges (`BRIDGE` in `src/config.js`) link every pair of stands: sagging plank
 decks, rope handrails on end posts, and vertical rope hangers that meet the deck
 edges. Terrain clearance lifts the sag instead of flattening it. World north is −Z. The
 player starts on Tower 2 facing northwest; 1 / 2 / 3 switch stands and apply that
-stand's facing yaw.
+stand's facing yaw. WASD walks the decks and rope bridges.
 
 Animals, trees, rocks, bushes and logs are planted on that surface. Animals
 pitch to the slope, slow down uphill, and turn away from grades steeper than
